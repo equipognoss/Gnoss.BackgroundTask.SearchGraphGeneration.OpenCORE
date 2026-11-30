@@ -139,7 +139,7 @@ namespace GnossServicioModuloBASE
         /// <summary>
         /// Constructor de la clase
         /// </summary>
-        /// <param name="pFicheroConfiguracionBD">Fichero de configuraci�n de la base de datos</param>
+        /// <param name="pFicheroConfiguracionBD">Fichero de configuración de la base de datos</param>
         public Controlador(bool pReplicacion, string pRutaBaseTriplesDescarga, string pUrlTriplesDescarga, string pEmailErrores, int pHoraEnvioErrores, bool pEscribirFicheroExternoTriples, IServiceScopeFactory serviceScopeFactory, ConfigService configService, ILogger<Controlador> logger, ILoggerFactory loggerFactory, int sleep = 0)
             : base(serviceScopeFactory, configService, logger, loggerFactory)
         {
@@ -162,7 +162,7 @@ namespace GnossServicioModuloBASE
         #region publicos
 
         /// <summary>
-        /// Realiza el mantenimiento del m�dulo BASE
+        /// Realiza el mantenimiento del módulo BASE
         /// </summary>
         public override void RealizarMantenimiento(EntityContext entityContext, EntityContextBASE entityContextBASE, UtilidadesVirtuoso utilidadesVirtuoso, LoggingService loggingService, RedisCacheWrapper redisCacheWrapper, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
         {
@@ -209,7 +209,7 @@ namespace GnossServicioModuloBASE
         /// <summary>
         /// Carga los mantenimientos pendientes
         /// </summary>
-        /// <returns>Verdad si hay alg�n elemento que procesar</returns>
+        /// <returns>Verdad si hay algún elemento que procesar</returns>
         protected virtual bool CargarDatos(EntityContext entityContext, LoggingService loggingService, EntityContextBASE entityContextBASE)
         {
             throw new Exception("NOT IMPLEMENTED");
@@ -230,7 +230,7 @@ namespace GnossServicioModuloBASE
 
         #region privados
 
-        #region Manipulaci�n de relaciones de tags
+        #region Manipulación de relaciones de tags
 
         #region Cola Tags MyGnoss
 
@@ -468,7 +468,7 @@ namespace GnossServicioModuloBASE
         /// Procesa una fila de la cola, calcula sus tags y actualiza la Base de Datos del modelo BASE
         /// </summary>
         /// <param name="pFila">Fila de cola a procesar</param>
-        /// <returns>Verdad si ha habido algun error durante la operaci�n</returns>
+        /// <returns>Verdad si ha habido algun error durante la operación</returns>
         protected bool ProcesarFilaDeCola(DataRow pFila, EntityContext entityContext, LoggingService loggingService, VirtuosoAD virtuosoAD, EntityContextBASE entityContextBASE, RedisCacheWrapper redisCacheWrapper, UtilidadesVirtuoso utilidadesVirtuoso, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication, IAvailableServices availableServices)
         {
             return ProcesarFilaDeCola(pFila, null, null, null, null, null, null, null, null, null, null, null, null, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
@@ -479,7 +479,7 @@ namespace GnossServicioModuloBASE
         /// Procesa una fila de la cola, calcula sus tags y actualiza la Base de Datos del modelo BASE
         /// </summary>
         /// <param name="pFila">Fila de cola a procesar</param>
-        /// <returns>Verdad si ha habido algun error durante la operaci�n</returns>
+        /// <returns>Verdad si ha habido algun error durante la operación</returns>
         protected bool ProcesarFilaDeCola(DataRow pFila, Proyecto pFilaProyecto, bool? pTieneProyectoComponenteConCaducidadRecurso, List<string> listaTagsDirectos, List<string> listaTagsIndirectos, Dictionary<short, List<string>> listaTagsFiltros, List<string> listaTodosTags, DataWrapperFacetas tConfiguracionDS, Dictionary<Guid, bool> pListaDocsBorradores, List<string> listaTags, string pTitulo, string pDescripcion, Dictionary<Guid, Dictionary<Guid, FacetaDS>> pDiccionarioProyectoDocInformacionComunRecurso, EntityContext entityContext, LoggingService loggingService, VirtuosoAD virtuosoAD, EntityContextBASE entityContextBASE, RedisCacheWrapper redisCacheWrapper, UtilidadesVirtuoso utilidadesVirtuoso, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication, IAvailableServices availableServices)
         {
             bool error = false;
@@ -543,8 +543,8 @@ namespace GnossServicioModuloBASE
 
                     //string triplesSearch;
                     //si lo hago con triples, cada vez que genere algo
-                    //si lo hago con una consulta, traigo lo b�sico m�s lo del formulario sem�ntico
-                    //seg�n el tipo de item, tengo que traer unas propiedades u otras
+                    //si lo hago con una consulta, traigo lo básico más lo del formulario semántico
+                    //según el tipo de item, tengo que traer unas propiedades u otras
                     if (pFila["Tipo"].Equals((short)TiposElementosEnCola.Agregado)
                         || pFila["Tipo"].Equals((short)TiposElementosEnCola.InsertadoEnGrafoBusquedaDesdeWeb))
                     {
@@ -594,20 +594,20 @@ namespace GnossServicioModuloBASE
             }
             catch (Exception exFila)
             {
-                //Ha habido alg�n error durante la operaci�n, notifico el error
+                //Ha habido algún error durante la operación, notifico el error
                 error = true;
 
-                string mensaje = "Excepci�n: " + exFila.ToString() + "\n\n\tTraza: " + exFila.StackTrace + "\n\nFila: " + pFila["Tags"];
+                string mensaje = "Excepción: " + exFila.ToString() + "\n\n\tTraza: " + exFila.StackTrace + "\n\nFila: " + pFila["Tags"];
                 loggingService.GuardarLogError("ERROR:  " + mensaje, mLogger);
 
-                pFila["Estado"] = ((short)pFila["Estado"]) + 1; //Aumento en 1 el error, cuando llegue a 2 no se volver� a intentar
+                pFila["Estado"] = ((short)pFila["Estado"]) + 1; //Aumento en 1 el error, cuando llegue a 2 no se volverá a intentar
 
                 if (pFila is ColaTagsComunidadesRow)
                 {
                     ComprobarFilasRepetidasDataSet((BaseRecursosComunidadDS)pFila.Table.DataSet, (string)pFila["Tags"], (short)pFila["Tipo"], (int)pFila["TablaBaseProyectoID"], ((short)pFila["Estado"]) + 1);
                 }
 
-                // Se env�a al visor de sucesos una notificaci�n
+                // Se envía al visor de sucesos una notificación
                 try
                 {
                     string sSource;
@@ -683,7 +683,7 @@ namespace GnossServicioModuloBASE
                     }
                     else
                     {
-                        throw new Exception($"No se encontr� el proyecto con TablaBaseProyectoID {pFila["TablaBaseProyectoID"]}. Puede que no exista o est� cerrado. ");
+                        throw new Exception($"No se encontró el proyecto con TablaBaseProyectoID {pFila["TablaBaseProyectoID"]}. Puede que no exista o esté cerrado. ");
                     }
                 }
 
@@ -738,14 +738,14 @@ namespace GnossServicioModuloBASE
             }
             else if (pFila.Table.DataSet is BasePaginaCMSDS)
             {
-                // M�todo para generar los triples de la pagina del CMS
+                // Método para generar los triples de la pagina del CMS
                 id = ProcesarFilaDeColaDeTipoAgregadoPaginaCMS(listaTagsFiltros, ref facetaDW, actualizacionFacetadoCN, proyID, ref valorSearch, entityContext, loggingService, redisCacheWrapper, virtuosoAD, servicesUtilVirtuosoAndReplication);
                 idOriginal = id;
             }
 
             bool tripletasYaAgregadas = pFila["Tipo"].Equals((short)TiposElementosEnCola.InsertadoEnGrafoBusquedaDesdeWeb);
 
-            //A�ado el campo search
+            //Añado el campo search
             foreach (string tag in tags)
             {
                 valorSearch += " " + tag;
@@ -794,7 +794,7 @@ namespace GnossServicioModuloBASE
                 }
                 //else
                 //{
-                //    //el search solo se regenera para los sem�nticos. El resto lo genera la web directamente
+                //    //el search solo se regenera para los semánticos. El resto lo genera la web directamente
                 //    if (esDocSemantico)
                 //    {
                 //        valorSearch = utilidadesVirtuoso.LeerSearchDeVirtuoso(id.Value, proyID, mUrlIntragnoss) + valorSearch;
@@ -1167,7 +1167,7 @@ namespace GnossServicioModuloBASE
 
                     List<QueryTriples> listaInformacionExtraRecursos = actualizacionFacetadoCN.ObtieneInformacionExtraRecursosContribucionesPer(id.Value, new Guid(perfilamodificar));
 
-                    //Si no se hace esto, se agrega 2 veces la fecha de la publicaci�n.
+                    //Si no se hace esto, se agrega 2 veces la fecha de la publicación.
                     string tripletasPersonalesTemporales = "";
                     foreach (QueryTriples query in listaInformacionExtraRecursos)
                     {
@@ -1490,7 +1490,7 @@ namespace GnossServicioModuloBASE
             }
         }
 
-        #region M�todos para ProcesarFilaDeColaDeTipoAgregado por tipo
+        #region Métodos para ProcesarFilaDeColaDeTipoAgregado por tipo
 
         protected Guid? ProcesarFilaDeColaDeTipoAgregadoRecursos(DataRow pFila, Dictionary<short, List<string>> listaTagsFiltros, ref Dictionary<string, string> listaIdsEliminar, ref DataWrapperFacetas tConfiguracion, ActualizacionFacetadoCN actualizacionFacetadoCN, Guid proyID, ref string valorSearch, ref List<string> tags, ref bool agregarTagsAModeloBase, bool TieneComponenteConCaducidadTipoRecurso, Proyecto filaProyecto, Guid organizacionID, List<string> listaTablasMantenerConfiguracion, Dictionary<Guid, bool> pListaDocsBorradores, List<string> listaTags, string pTitulo, string pDescripcion, Dictionary<Guid, Dictionary<Guid, FacetaDS>> pDiccionarioProyectoDocInformacionComunRecurso, ref bool pEsDocSemantico, EntityContext entityContext, LoggingService loggingService, RedisCacheWrapper redisCacheWrapper, EntityContextBASE entityContextBASE, VirtuosoAD virtuosoAD, GnossCache gnossCache, UtilidadesVirtuoso utilidadesVirtuoso, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication, IAvailableServices availableServices)
         {
@@ -1709,7 +1709,7 @@ namespace GnossServicioModuloBASE
 
                         mTripletas.Append(ObtenerTripletasCategoriasRecurso(ElementoID.Value, proyID, ref valorSearch, entityContext, loggingService, redisCacheWrapper, servicesUtilVirtuosoAndReplication));
 
-                        //A�ado lo que no nos llegan los datos
+                        //Añado lo que no nos llegan los datos
                         List<QueryTriples> listaResultadosInformacionComunRecurso = new List<QueryTriples>();
                         if (pDiccionarioProyectoDocInformacionComunRecurso != null && pDiccionarioProyectoDocInformacionComunRecurso.ContainsKey(proyID) && pDiccionarioProyectoDocInformacionComunRecurso[proyID].ContainsKey(ElementoID.Value))
                         {
@@ -1731,7 +1731,7 @@ namespace GnossServicioModuloBASE
 
                         if (!tripletasYaAgregadas)
                         {
-                            //a�ade la tripleta de comunidad origen si el recurso se ha compartido autom�ticamente
+                            //añade la tripleta de comunidad origen si el recurso se ha compartido automáticamente
                             string tripleComparticionAutomatica = "";
                             Es.Riam.Gnoss.AD.EntityModel.Models.Documentacion.DocumentoWebVinBaseRecursos filaDocWebVinBR = null;
 
@@ -1747,7 +1747,7 @@ namespace GnossServicioModuloBASE
                                 }
                             }
                         }
-                        //Se ha a�adido el recurso y no es borrador
+                        //Se ha añadido el recurso y no es borrador
                         #region ColaSiteMaps y ColaActualizarContextos
                         BaseComunidadCN baseComunidadCN = new BaseComunidadCN(mFicheroConfiguracionBDBase, entityContext, loggingService, entityContextBASE, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<BaseComunidadCN>(), mLoggerFactory);
 
@@ -1758,7 +1758,7 @@ namespace GnossServicioModuloBASE
                             ParametroGeneral filaParamGral = paramGralCN.ObtenerFilaParametrosGeneralesDeProyecto(filaProyecto.ProyectoID);
                             paramGralCN.Dispose();
 
-                            //si existe el sitemap de la comunidad a�ado el recurso
+                            //si existe el sitemap de la comunidad añado el recurso
                             if (filaParamGral.TieneSitemapComunidad)
                             {
                                 //si las fechas son las mismas el documento es nuevo
@@ -1840,16 +1840,16 @@ namespace GnossServicioModuloBASE
 
                                     Uri uriTest = null;
 
-                                    //obtener las categorias sem�nticas del mapeo que corresponden a las anteriores
+                                    //obtener las categorias semánticas del mapeo que corresponden a las anteriores
                                     if (string.IsNullOrEmpty(urlServicioArchivos))
                                     {
-                                        string mensaje = "Excepci�n: el parametro urlServicioArchivos no est� configurado en el config del servicio";
+                                        string mensaje = "Excepción: el parametro urlServicioArchivos no está configurado en el config del servicio";
                                         loggingService.GuardarLogError("ERROR:  " + mensaje, mLogger);
                                         throw new Exception(mensaje);
                                     }
                                     else if (!Uri.TryCreate(urlServicioArchivos, UriKind.Absolute, out uriTest))
                                     {
-                                        string mensaje = "Excepci�n: el parametro urlServicioArchivos est� mal configurado en el config del servicio: " + urlServicioArchivos;
+                                        string mensaje = "Excepción: el parametro urlServicioArchivos está mal configurado en el config del servicio: " + urlServicioArchivos;
                                         loggingService.GuardarLogError("ERROR:  " + mensaje, mLogger);
                                         throw new Exception(mensaje);
                                     }
@@ -1903,7 +1903,7 @@ namespace GnossServicioModuloBASE
                         foreach (QueryTriples query in listaResultadosInformacionComunRecurso)
                         {
                             string objeto = query.Objeto;
-                            //firstName se agrega m�s arriba en mTripletas.
+                            //firstName se agrega más arriba en mTripletas.
                             if (!tripletasYaAgregadas && !esborrador && query.Predicado != "<http://xmlns.com/foaf/0.1/firstName>")
                             {
                                 mTripletas.Append(FacetadoAD.GenerarTripleta(query.Sujeto.Replace(idRecursoMin, idRecursoMay), query.Predicado, UtilidadesVirtuoso.PasarObjetoALower(objeto)));
@@ -2088,7 +2088,7 @@ namespace GnossServicioModuloBASE
 
                                         if (!uriValida)
                                         {
-                                            string mensaje = $"Excepci�n: el parametro urlServicioArchivos est� mal configurado en el config del servicio: {urlServicioArchivos}";
+                                            string mensaje = $"Excepción: el parametro urlServicioArchivos está mal configurado en el config del servicio: {urlServicioArchivos}";
                                             mensaje += $"\r\n Url de configuracion: {mConfigService.ObtenerUrlServicio("urlArchivos")}";
                                             mensaje += $"\r\n UrlIntragnoss: {this.GestorParametroAplicacionDS.ParametroAplicacion.Find(parametroApp => parametroApp.Parametro.Equals("UrlIntragnoss")).Valor}";
 
@@ -2103,7 +2103,7 @@ namespace GnossServicioModuloBASE
                                         Dictionary<Guid, List<MetaKeyword>> dicOntologiaMetas = new Dictionary<Guid, List<MetaKeyword>>();
                                         Dictionary<Guid, List<MetaKeyword>> dicOntologiaMetas2 = new Dictionary<Guid, List<MetaKeyword>>();
 
-                                        //se cargan las metaetiquetas del xml de la ontolog�a al campo search
+                                        //se cargan las metaetiquetas del xml de la ontología al campo search
                                         if (!string.IsNullOrEmpty(urlServicioArchivos) && uriValida)
                                         {
                                             if (filaDocumento.ElementoVinculadoID.HasValue)
@@ -2157,9 +2157,9 @@ namespace GnossServicioModuloBASE
 
                                     AnyadirTripleFoafFirstName(mTripletas.ToString(), ElementoID.Value, tripleFoafFirstName);
 
-                                    //Sem�ntico
+                                    //Semántico
                                     LimpiarConfiguracionExceptoTablasSenialadas(facetaDS, listaTablasMantenerConfiguracion);
-                                    //informaci�n para comunidad
+                                    //información para comunidad
                                     listaResultadosInformacionComunRecurso.AddRange(actualizacionFacetadoCN.ObtieneInformacionExtraRecurso(ElementoID.Value, proyID));
                                     foreach (QueryTriples resultado in listaResultadosInformacionComunRecurso)
                                     {
@@ -2264,11 +2264,11 @@ namespace GnossServicioModuloBASE
         }
 
         /// <summary>
-        /// Verifica si en los triples sem�nticos hay ya un foaf:firstName y si no lo hay, inserta como foaf:firstName el t�tulo del recurso. 
+        /// Verifica si en los triples semánticos hay ya un foaf:firstName y si no lo hay, inserta como foaf:firstName el título del recurso. 
         /// </summary>
-        /// <param name="pTriplesRecursoSemantico">Triples del recurso sem�ntico</param>
+        /// <param name="pTriplesRecursoSemantico">Triples del recurso semántico</param>
         /// <param name="pIdRecurso">Identificador del recurso</param>
-        /// <param name="pTripleFoafFirstName">TripleFoafFirstName con el t�tulo del recurso</param>
+        /// <param name="pTripleFoafFirstName">TripleFoafFirstName con el título del recurso</param>
         protected void AnyadirTripleFoafFirstName(string pTriplesRecursoSemantico, Guid pIdRecurso, string pTripleFoafFirstName)
         {
             string tripleBusqueda = $"<http://gnoss/{pIdRecurso.ToString().ToUpper()}> <http://xmlns.com/foaf/0.1/firstName> ";
@@ -2289,7 +2289,7 @@ namespace GnossServicioModuloBASE
                 //if pFila.Tags empieza por seguidores SEGUIDORES|Perfil1|Perfil2
                 Guid idPersona = new Guid(listaTagsFiltros[(short)TiposTags.IDTagPer][0].ToUpper());
 
-                //A�ado tripleta MJ
+                //Añado tripleta MJ
                 string organizacionopersona = listaTagsFiltros[(short)TiposTags.OrganizacionOPersona][0];
                 if (organizacionopersona.Contains("##PERS-ORG##p##PERS-ORG##"))
                 {
@@ -2318,7 +2318,7 @@ namespace GnossServicioModuloBASE
 
                     //FiN REGION CONTACTOS
 
-                    //Se da el caso de que si el usuario est� eliminado, tanto el id como el idEnMyGnoss vienen nulos y no se estaban controlando.
+                    //Se da el caso de que si el usuario está eliminado, tanto el id como el idEnMyGnoss vienen nulos y no se estaban controlando.
                     if (id.HasValue)
                     {
                         FacetadoCN facetadoCN = new FacetadoCN(mFicheroConfiguracionBD, mUrlIntragnoss, proyID.ToString(), entityContext, loggingService, mConfigService, virtuosoAD, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<FacetadoCN>(), mLoggerFactory);
@@ -2344,7 +2344,7 @@ namespace GnossServicioModuloBASE
 
 
 
-                        //A�ado lo que no nos llegan los datos
+                        //Añado lo que no nos llegan los datos
                         //privacidad en comunidad
                         List<QueryTriples> listaTriplesPrivacidad = actualizacionFacetadoCN.ObtieneTripletasPrivacidadPersonas(id.Value, proyID, GestorParametroAplicacionDS.ParametroAplicacion);
 
@@ -2360,7 +2360,7 @@ namespace GnossServicioModuloBASE
                             }
                         }
 
-                        //informaci�n extra persona en comunidad
+                        //información extra persona en comunidad
                         List<QueryTriples> listaTriplesPersona = actualizacionFacetadoCN.ObtieneInformacionExtraPersona(id.Value, proyID);
 
                         foreach (QueryTriples query in listaTriplesPersona)
@@ -2376,7 +2376,7 @@ namespace GnossServicioModuloBASE
                             }
                         }
 
-                        //informaci�n extra persona para grafo de contactos
+                        //información extra persona para grafo de contactos
                         List<QueryTriples> listaInformacionExtraPersonaContactos = actualizacionFacetadoCN.ObtieneInformacionExtraPersonaContactos(id.Value, proyID);
                         string tripletaContactos2 = "";
                         foreach (QueryTriples query in listaInformacionExtraPersonaContactos)
@@ -2393,14 +2393,14 @@ namespace GnossServicioModuloBASE
 
                         InsertarTripletas_ControlCheckPoint(ObtenerPrioridadFila(pFila), "contactos", tripletaContactos2, 0, entityContext, loggingService, virtuosoAD, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
 
-                        //Informaci�n de los seguidores:
+                        //Información de los seguidores:
                         List<QueryTriples> resultadoConsulta = actualizacionFacetadoCN.ObtenerIdentidadesSigueIdentidadDeProyecto(proyID, idPersona);
 
                         mTripletas.Append(PasarQueryTriplesATriples(resultadoConsulta));
 
                         //Region recursos comunidad
                         //Hay que modificar en virtuoso y remplazar el nombre del publicador de recursos con la misma identidad por el nuevo, porsiacaso.
-                        //Tambi�n el nombre de todos los editores de los recuross que coincidan con la identidad id
+                        //También el nombre de todos los editores de los recuross que coincidan con la identidad id
 
                         ActualizarPublicadorEditorRecursosComunidad_ControlCheckPoint(proyID, id.Value, titulo, (int)pFila["TablaBaseProyectoID"], loggingService, entityContext, virtuosoAD, entityContextBASE, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
                     }
@@ -2415,12 +2415,12 @@ namespace GnossServicioModuloBASE
 
                     if (!estaExpulsada)
                     {
-                        //Compruebo si ha sido una baja voluntaria, en tal caso, la elimino del grafo de b�squeda
+                        //Compruebo si ha sido una baja voluntaria, en tal caso, la elimino del grafo de búsqueda
                         Guid? idIdentidadBaja = actualizacionFacetadoCN.ObtieneIDIdentidadOrg(proyID, idPersona);
 
                         if (!idIdentidadBaja.HasValue)
                         {
-                            // La organizaci�n se ha dado de baja de la comunidad, no hay que a�adirlo, sino eliminarlo
+                            // La organización se ha dado de baja de la comunidad, no hay que añadirlo, sino eliminarlo
                             pFila["Tipo"] = 1;
                             ProcesarFilaDeCola(pFila, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
 
@@ -2487,8 +2487,8 @@ namespace GnossServicioModuloBASE
 
                     AgregarTripletasDescompuestas(id.Value, proyID, "<http://gnoss/hasTagTituloDesc>", titulo, true, false, tags);
 
-                    //A�ado lo que no nos llegan los datos
-                    //informaci�n privacidad en comunidades
+                    //Añado lo que no nos llegan los datos
+                    //información privacidad en comunidades
                     List<QueryTriples> listaTriplesPrivacidad = actualizacionFacetadoCN.ObtieneTripletasPrivacidadOrganizaciones(id.Value, proyID);
 
                     foreach (QueryTriples query in listaTriplesPrivacidad)
@@ -2500,7 +2500,7 @@ namespace GnossServicioModuloBASE
                         }
                     }
 
-                    //obtiene informaci�n extra organizaci�n en comunidad
+                    //obtiene información extra organización en comunidad
                     List<QueryTriples> listaInformacionExtraOrganizacion = actualizacionFacetadoCN.ObtieneInformacionExtraOrganizacion(id.Value, proyID);
 
                     foreach (QueryTriples query in listaInformacionExtraOrganizacion)
@@ -2531,8 +2531,8 @@ namespace GnossServicioModuloBASE
                         AgregarTripletasDescompuestas(idPersona, proyID, "<http://gnoss/hasTagTituloDesc>", titulo, false, false, tags);
                         valorSearch += " " + titulo;
 
-                        //A�ado lo que no nos llegan los datos
-                        //informaci�n privacidad en comunidades
+                        //Añado lo que no nos llegan los datos
+                        //información privacidad en comunidades
                         List<QueryTriples> listaTripletaPrivacidadGrupos = actualizacionFacetadoCN.ObtieneTripletasPrivacidadGrupos(id.Value);
 
                         foreach (QueryTriples query in listaTripletaPrivacidadGrupos)
@@ -2547,11 +2547,11 @@ namespace GnossServicioModuloBASE
 
                     // Region recursos comunidad
                     //Hay que modificar en virtuoso y remplazar el nombre del publicador de recursos con la misma identidad por el nuevo, porsiacaso.
-                    //Tambi�n el nombre de todos los editores de los recuross que coincidan con la identidad id
+                    //También el nombre de todos los editores de los recuross que coincidan con la identidad id
 
                     if (listaTagsFiltros.ContainsKey((short)TiposTags.PersonaNombreCompleto) && listaTagsFiltros[(short)TiposTags.PersonaNombreCompleto].Count > 0)
                     {
-                        //en la edici�n de los grupos la fila deber� tener el filtro con el nombre viejo del grupo para filtrar la b�squeda
+                        //en la edición de los grupos la fila deberá tener el filtro con el nombre viejo del grupo para filtrar la búsqueda
                         string nombreViejoGrupo = listaTagsFiltros[(short)TiposTags.PersonaNombreCompleto][0];
                         if (!string.IsNullOrEmpty(nombreViejoGrupo))
                         {
@@ -2604,7 +2604,7 @@ namespace GnossServicioModuloBASE
 
             mTripletas.Append(ObtenerTripletasCategoriasProyecto(idProyecto, ref valorSearch, entityContext, loggingService, redisCacheWrapper, servicesUtilVirtuosoAndReplication));
 
-            //obtenemos informaci�n extra de la comunidad
+            //obtenemos información extra de la comunidad
             List<QueryTriples> listaInformacionExtraComunidad = actualizacionFacetadoCN.ObtieneInformacionExtraCom(idProyecto);
 
             foreach (QueryTriples query in listaInformacionExtraComunidad)
@@ -2681,7 +2681,7 @@ namespace GnossServicioModuloBASE
             CMSCN cmsCN = new CMSCN(entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<CMSCN>(), mLoggerFactory);
             foreach (ProyectoPestanyaCMS filaPestanyaCMS in pFilasPestanyaCMS)
             {
-                // Obtener los componentes de la p�gina del CMS
+                // Obtener los componentes de la página del CMS
                 DataWrapperCMS cmsDS = cmsCN.ObtenerCMSDeUbicacionDeProyecto(filaPestanyaCMS.Ubicacion, pProyectoID, 0, false);
 
                 // Recorremos los componentes de tipo HTML Libre
@@ -2774,13 +2774,13 @@ namespace GnossServicioModuloBASE
                     string objetoGrupoID = "<http://gnoss/" + filaPestanyaMenuRolGrupoIdentidades.GrupoID.ToString().ToUpper() + ">";
                     mTripletas.Append(FacetadoAD.GenerarTripleta(pSujetoPestanya, predicadoPrivacidadIdentidad, objetoGrupoID + " ."));
 
-                    // Si es un grupo de organizaci�n, hay que traer todas las identidades que participan en el grupo y meterlas en virtuoso
+                    // Si es un grupo de organización, hay que traer todas las identidades que participan en el grupo y meterlas en virtuoso
                     List<Guid> listaTemporalGrupo = new List<Guid>();
                     listaTemporalGrupo.Add(filaPestanyaMenuRolGrupoIdentidades.GrupoID);
                     DataWrapperIdentidad dataWrapperIdentidad = identCN.ObtenerGruposPorIDGrupo(listaTemporalGrupo);
                     if (dataWrapperIdentidad.ListaGrupoIdentidadesOrganizacion.Count > 0)
                     {
-                        // Es un grupo de identidades de la organizaci�n, meter cada una de las identidades del grupo en virtuoso
+                        // Es un grupo de identidades de la organización, meter cada una de las identidades del grupo en virtuoso
                         foreach (Es.Riam.Gnoss.AD.EntityModel.Models.IdentidadDS.GrupoIdentidadesParticipacion identidadParticipacion in dataWrapperIdentidad.ListaGrupoIdentidadesParticipacion)
                         {
                             string predicadoParticipanteGrupoOrganizacionID = "<http://gnoss/hasparticipanteIdentidadID> ";
@@ -2812,7 +2812,7 @@ namespace GnossServicioModuloBASE
             }
             else
             {
-                // La pestanya est� disponible en todos los idiomas de la plataforma. Consultar ParametroAplicaci�n
+                // La pestanya está disponible en todos los idiomas de la plataforma. Consultar ParametroAplicación
                 //List<ParametroAplicacion> filaParametroAplicacion = GestorParametroAplicacionDS.ParametroAplicacion.Select("Parametro = 'Idiomas'");
                 List<ParametroAplicacion> filaParametroAplicacion = GestorParametroAplicacionDS.ParametroAplicacion.Where(parametroApp => parametroApp.Parametro.Equals("Idiomas")).ToList();
                 if (filaParametroAplicacion.Count > 0)
@@ -2874,7 +2874,7 @@ namespace GnossServicioModuloBASE
 
         #endregion
 
-        #region M�todos auxiliares para ProcesarFilaDeColaDeTipoAgregado
+        #region Métodos auxiliares para ProcesarFilaDeColaDeTipoAgregado
 
         protected void LimpiarConfiguracionExceptoTablasSenialadas(FacetaDS tConfiguracion, List<string> pListaTablas)
         {
@@ -3330,7 +3330,7 @@ namespace GnossServicioModuloBASE
                 facetadoCN.ModificarCertificacionesRecursos(proyID, listaNivelesRecursos);
                 facetadoCN.Dispose();
 
-                //Invalidamos la cache de los niveles de certificaci�n                           
+                //Invalidamos la cache de los niveles de certificación                           
                 ProyectoCL proyCL = new ProyectoCL(mFicheroConfiguracionBD, entityContext, loggingService, redisCacheWrapper, mConfigService, virtuosoAD, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<ProyectoCL>(), mLoggerFactory);
                 proyCL.Dominio = mDominio;
                 proyCL.InvalidarNivelesCertificacionRecursosProyecto(proyID);
@@ -3387,7 +3387,7 @@ namespace GnossServicioModuloBASE
                 }
             }
             string idProy = proyID.ToString();
-            //Obtengo el identificador de la categor�a
+            //Obtengo el identificador de la categoría
             List<string> listaCategorias = listaTagsFiltros[(short)TiposTags.CategoriaTesauro];
             string catEliminar = listaCategorias[0];
             string catNueva = listaCategorias[1];
@@ -3436,13 +3436,13 @@ namespace GnossServicioModuloBASE
             //Cargamos todos los recursos de la categoria destino
             DocumentacionCN docCN = new DocumentacionCN(mFicheroConfiguracionBD, entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<DocumentacionCN>(), mLoggerFactory);
             #region Obtenemos recursos a modificar
-            //Obtenemos todos los recursos del tesauro recursos de la categor�a destino
+            //Obtenemos todos los recursos del tesauro recursos de la categoría destino
             //List<Guid> listaDocsID = docCN.ObtenerListaDocsAgCatDeTesauroID(tesauroID);
 
-            //Obtenemos los recursos de la categor�a destino
+            //Obtenemos los recursos de la categoría destino
             List<Guid> listaDocsID = docCN.ObtenerListaDocsAgCatDeTesauroID(tesauroID);
 
-            ////Obtenemos los recursos vinculados a la categor�a 'eliminada'
+            ////Obtenemos los recursos vinculados a la categoría 'eliminada'
             //FacetadoDS facetadoCategoriaDS = facetadoAD.ObtieneElementosDeCategoria(idProy, catEliminar);
             FacetadoDS facetadoCategoriaDS = ObtieneElementosDeCategoria_ControlCheckPoint(idProy, catEliminar, loggingService, entityContext, virtuosoAD, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
             foreach (DataRow filaElemento in facetadoCategoriaDS.Tables["Resultados"].Rows)
@@ -3462,7 +3462,7 @@ namespace GnossServicioModuloBASE
             int numeroTripletas = 0;
             Dictionary<string, string> listaIds = new Dictionary<string, string>();
 
-            //Cargamos el Documento con las categor�as a las que est�n vinculados y sus padres
+            //Cargamos el Documento con las categorías a las que están vinculados y sus padres
             Dictionary<Guid, List<Guid>> diccionarioDocumentoCategorias = new Dictionary<Guid, List<Guid>>();
             foreach (Es.Riam.Gnoss.AD.EntityModel.Models.Documentacion.DocumentoWebAgCatTesauroConVinculoTesauroID filaAgCat in listaDocumentoWebAgCatTesauroConVinculoTesauroID)
             {
@@ -3470,7 +3470,7 @@ namespace GnossServicioModuloBASE
                 {
                     List<Guid> categorias = new List<Guid>();
 
-                    #region Cargamos la categor�a y los padres
+                    #region Cargamos la categoría y los padres
                     CategoriaTesauro categoria = gestorTesauro.ListaCategoriasTesauro[filaAgCat.CategoriaTesauroID];
                     categorias.Add(categoria.Clave);
 
@@ -3519,7 +3519,7 @@ namespace GnossServicioModuloBASE
                         listaIds.Add(docID.ToString().ToUpper(), "");
                     }
                     if (numeroTripletas > 500)
-                    {   //Si se trata de las categoria de usuario a�adimos al grafo del perfil
+                    {   //Si se trata de las categoria de usuario añadimos al grafo del perfil
 
                         InsertaTripletasConModify_ControlCheckPoint(ObtenerPrioridadFila(pFila), idProy, mTripletas.ToString(), listaIds, "", " ?p = skos:ConceptID ", false, loggingService, entityContext, virtuosoAD, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
                         //facetadoAD.InsertaTripletasConModify(idProy, mTripletas, listaIds, "", " ?p = skos:ConceptID ");
@@ -3533,7 +3533,7 @@ namespace GnossServicioModuloBASE
 
             if (numeroTripletas > 0)
             {
-                //Si se trata de las categoria de usuario a�adimos al grafo del perfil
+                //Si se trata de las categoria de usuario añadimos al grafo del perfil
                 InsertaTripletasConModify_ControlCheckPoint(ObtenerPrioridadFila(pFila), idProy, mTripletas.ToString(), listaIds, "", " ?p = skos:ConceptID ", false, loggingService, entityContext, virtuosoAD, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
             }
 
@@ -3599,9 +3599,9 @@ namespace GnossServicioModuloBASE
 
                         if (!string.IsNullOrEmpty(nombreCategoria))
                         {
-                            // A�adirmos las categor�as a la consulta para eliminar los nombres
+                            // Añadirmos las categorías a la consulta para eliminar los nombres
                             consultaEliminarTriples = $"{consultaEliminarTriples}gnoss:{categoriaID.ToString().ToUpper()},";
-                            // Generamos los triples que a�adir�n de los nombres de las categor�as
+                            // Generamos los triples que añadirán de los nombres de las categorías
                             consultaInsertar = $"{consultaInsertar} <http://gnoss/{categoriaID.ToString().ToUpper()}> <http://gnoss/CategoryName> \"{nombreCategoria.ToLower()}\" . ";
                         }
                     }
@@ -3621,7 +3621,7 @@ namespace GnossServicioModuloBASE
             }
             catch (Exception ex)
             {
-                pLoggingService.GuardarLogError(ex, $"Error al modificar el nombre de las categor�as en Virtuoso", mLogger);
+                pLoggingService.GuardarLogError(ex, $"Error al modificar el nombre de las categorías en Virtuoso", mLogger);
             }
         }
         #endregion
@@ -3651,7 +3651,7 @@ namespace GnossServicioModuloBASE
             ControladorDocumentacion controladorDocumentacion = new ControladorDocumentacion(loggingService, entityContext, mConfigService, redisCacheWrapper, gnossCache, entityContextBASE, virtuosoAD, null, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<ControladorDocumentacion>(), mLoggerFactory);
             byte[] arrayOntologia = controladorDocumentacion.ObtenerOntologia(pOntologiaID, pProyectoID, null);
 
-            //Leo la ontolog�a:
+            //Leo la ontología:
             Ontologia ontologia = new Ontologia(arrayOntologia, true);
             ontologia.LeerOntologia();
             ontologia.OntologiaID = pOntologiaID;
@@ -3701,7 +3701,7 @@ namespace GnossServicioModuloBASE
         }
 
         /// <summary>
-        /// Actualiza el n�mero de comentarios de virtuoso.
+        /// Actualiza el número de comentarios de virtuoso.
         /// </summary>
         protected void ActualizarNumComentariosVirtuoso(Guid pComentarioID, EntityContext entityContext, LoggingService loggingService, VirtuosoAD virtuosoAD, UtilidadesVirtuoso utilidadesVirtuoso, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
         {
@@ -3717,7 +3717,7 @@ namespace GnossServicioModuloBASE
 
                 ModificarVotosVisitasComentarios_ControlCheckPoint(proyectoID, documentoID, "Comentarios", loggingService, entityContext, virtuosoAD, utilidadesVirtuoso, servicesUtilVirtuosoAndReplication);
 
-                //Actualizamos el n�mero de comentarios que ha hecho la identidad "comentarista"
+                //Actualizamos el número de comentarios que ha hecho la identidad "comentarista"
                 List<Guid> listComentarios = new List<Guid>();
                 listComentarios.Add(pComentarioID);
                 ComentarioCN comCN = new ComentarioCN(mFicheroConfiguracionBD, entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<ComentarioCN>(), mLoggerFactory);
@@ -3809,7 +3809,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -3871,7 +3871,7 @@ namespace GnossServicioModuloBASE
                     //Cerramos las conexiones
                     ControladorConexiones.CerrarConexiones(false);
 
-                    //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                    //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                     while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                     {
                         //Dormimos 30 segundos
@@ -3935,7 +3935,7 @@ namespace GnossServicioModuloBASE
                     //Cerramos las conexiones
                     ControladorConexiones.CerrarConexiones(false);
 
-                    //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                    //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                     while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                     {
                         //Dormimos 30 segundos
@@ -3969,7 +3969,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4004,7 +4004,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4040,7 +4040,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4086,7 +4086,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4111,7 +4111,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4143,7 +4143,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4178,7 +4178,7 @@ namespace GnossServicioModuloBASE
                 //Cerramos las conexiones
                 ControladorConexiones.CerrarConexiones(false);
 
-                //Realizamos una consulta ask a virtuoso para comprobar si est� funcionando
+                //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
                 while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
                 {
                     //Dormimos 30 segundos
@@ -4206,15 +4206,15 @@ namespace GnossServicioModuloBASE
             Guid? perfilID = identCN.ObtenerPerfilIDDeIdentidadID(pIdentidadID);
             identCN.Dispose();
 
-            //Por cada recurso de la comunidad en el que la identidadid sea editor, y haya m�s de una fila de editores, hay que enviar al base recursos una fila para que lo re-procese.
+            //Por cada recurso de la comunidad en el que la identidadid sea editor, y haya más de una fila de editores, hay que enviar al base recursos una fila para que lo re-procese.
             DocumentacionCN docCN = new DocumentacionCN(mFicheroConfiguracionBD, entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<DocumentacionCN>(), mLoggerFactory);
             List<Es.Riam.Gnoss.AD.EntityModel.Models.Documentacion.Documento> listaDocumento = docCN.ObtenerRecursosIdentidadProyectoEditor(pProyID, perfilID.Value, false);
 
             if (listaDocumento.Count > 0)
             {
-                //Documentos con m�s de un editor en la comunidad.
+                //Documentos con más de un editor en la comunidad.
 
-                //Obtener todos los documentos que tienen como �nico editor a la identidad
+                //Obtener todos los documentos que tienen como único editor a la identidad
                 List<Es.Riam.Gnoss.AD.EntityModel.Models.Documentacion.Documento> listaDocUnicoEditor = docCN.ObtenerRecursosIdentidadProyectoEditor(pProyID, perfilID.Value, true);
                 List<Guid> listaRecursosUnicoEditor = new List<Guid>();
                 int i = 0;
@@ -4235,14 +4235,14 @@ namespace GnossServicioModuloBASE
                 if (listaRecursosUnicoEditor.Count > 0)
                 {
                     //No debe reprocesar los editores si no hay ninguno en la lista.
-                    //La identidad que se ha cambiado pertenece a la comunidad, pero no ha creado ning�n recurso, simplemente ha sido seleccionada como editora de alg�n recurso y no debe entrar por aqu�.
+                    //La identidad que se ha cambiado pertenece a la comunidad, pero no ha creado ningún recurso, simplemente ha sido seleccionada como editora de algún recurso y no debe entrar por aquí.
                     utilidadesVirtuoso.ActualizarPublicadorEditorRecursosComunidad(pFacetadoAD, mFicheroConfiguracionBD, mUrlIntragnoss, pUsarColaActualizacion, pProyID, pIdentidadID, pNombrePersona, listaRecursosUnicoEditor);
                     i = 0;
                     listaRecursosUnicoEditor.Clear();
                 }
                 listaDocUnicoEditor = null;
 
-                //Reprocesar por el base el resto de documentos con m�s de un editor
+                //Reprocesar por el base el resto de documentos con más de un editor
                 BaseRecursosComunidadDS baseRecursosDS = new BaseRecursosComunidadDS();
                 foreach (Es.Riam.Gnoss.AD.EntityModel.Models.Documentacion.Documento docMasDeUnEditor in listaDocumento)
                 {
@@ -4310,7 +4310,7 @@ namespace GnossServicioModuloBASE
                             {
                                 if ((!pListaTagsDirectos.Contains(tagIndirecto)) && (!pListaTagsIndirectos.Contains(tagIndirecto)))
                                 {
-                                    //Si el posible tag indirecto no es directo, lo a�ado
+                                    //Si el posible tag indirecto no es directo, lo añado
                                     pListaTagsIndirectos.Add(tagIndirecto);
                                 }
                             }
@@ -4396,20 +4396,20 @@ namespace GnossServicioModuloBASE
                 pListaTagsFiltros.Add((short)TiposTags.AutorDocumento, BuscarTagFiltroEnCadena(ref pTags, Constantes.AUT_DOC));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.AutorDocumento]);
 
-                //Categor�a del tesauro del documento
+                //Categoría del tesauro del documento
                 pListaTagsFiltros.Add((short)TiposTags.CategoriaTesauro, BuscarTagFiltroEnCadena(ref pTags, Constantes.CAT_DOC));
-                //Esta linea se hace abajo, con las categor�as de las comunidades:
+                //Esta linea se hace abajo, con las categorías de las comunidades:
                 //pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.CategoriaTesauro]);
 
-                //Extensi�n del documento
+                //Extensión del documento
                 pListaTagsFiltros.Add((short)TiposTags.ExtensionDocumento, BuscarTagFiltroEnCadena(ref pTags, Constantes.EXT_DOC));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.ExtensionDocumento]);
 
-                //Fecha de publicaci�n del documento
+                //Fecha de publicación del documento
                 pListaTagsFiltros.Add((short)TiposTags.FechaPublicacionDocumento, BuscarTagFiltroEnCadena(ref pTags, Constantes.FECHAPUB_DOC));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.FechaPublicacionDocumento]);
 
-                //Nivel de certificaci�n del documento
+                //Nivel de certificación del documento
                 pListaTagsFiltros.Add((short)TiposTags.NivelCertificacionDocumento, BuscarTagFiltroEnCadena(ref pTags, Constantes.NIVCER_DOC));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.NivelCertificacionDocumento]);
 
@@ -4453,7 +4453,7 @@ namespace GnossServicioModuloBASE
                 pListaTagsFiltros.Add((short)TiposTags.PersonaApellidos, BuscarTagFiltroEnCadena(ref pTags, Constantes.APELLIDOS_PER));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.PersonaApellidos]);
 
-                //Pa�s de la persona
+                //País de la persona
                 pListaTagsFiltros.Add((short)TiposTags.PersonaPais, BuscarTagFiltroEnCadena(ref pTags, Constantes.PAIS_PER));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.PersonaPais]);
 
@@ -4464,7 +4464,7 @@ namespace GnossServicioModuloBASE
                 //Comunidades de la persona
                 pListaTagsFiltros.Add((short)TiposTags.PersonaParticipaComunidad, BuscarTagFiltroEnCadena(ref pTags, Constantes.COMUNIDAD_PER));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.PersonaParticipaComunidad]);
-                //Persona u organizaci�n
+                //Persona u organización
                 pListaTagsFiltros.Add((short)TiposTags.OrganizacionOPersona, BuscarTagFiltroEnCadena(ref pTags, Constantes.PERS_U_ORG));
                 pListaTodosTags.AddRange(pListaTagsFiltros[(short)TiposTags.OrganizacionOPersona]);
 
@@ -4538,7 +4538,7 @@ namespace GnossServicioModuloBASE
 
         #endregion
 
-        #region Actualizaci�n de la BD
+        #region Actualización de la BD
 
 
 
@@ -4588,7 +4588,7 @@ namespace GnossServicioModuloBASE
         #endregion
 
         /// <summary>
-        /// Env�a un mensaje a la cuenta de errores y guarda un log del error
+        /// Envía un mensaje a la cuenta de errores y guarda un log del error
         /// </summary>
         protected void EnviarCorreoErroresUltimas24Horas(string pCorreoDestinatario, EntityContext entityContext, LoggingService loggingService, EntityContextBASE entityContextBASE, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
         {
@@ -4600,7 +4600,7 @@ namespace GnossServicioModuloBASE
             brRecComCN.Dispose();
             if (numBrRecComCN > 0)
             {
-                cuerpo += "Hay " + numBrRecComCN + " filas con estado fallido en la tabla ColaTagsComunidades en las �ltimas 24 horas.\n";
+                cuerpo += "Hay " + numBrRecComCN + " filas con estado fallido en la tabla ColaTagsComunidades en las últimas 24 horas.\n";
             }
 
             //Personas y organizaciones
@@ -4609,7 +4609,7 @@ namespace GnossServicioModuloBASE
             brPerOrgCN.Dispose();
             if (numBrPerOrgCN > 0)
             {
-                cuerpo += "Hay " + numBrPerOrgCN + " filas con estado fallido en la tabla ColaTagsCom_Per_Org en las �ltimas 24 horas.\n";
+                cuerpo += "Hay " + numBrPerOrgCN + " filas con estado fallido en la tabla ColaTagsCom_Per_Org en las últimas 24 horas.\n";
             }
 
             //Comunidades de MyGnoss
@@ -4618,7 +4618,7 @@ namespace GnossServicioModuloBASE
             brProyectosCN.Dispose();
             if (numBrProyectosCN > 0)
             {
-                cuerpo += "Hay " + numBrProyectosCN + " filas con estado fallido en la tabla ColaTagsProyectos en las �ltimas 24 horas.";
+                cuerpo += "Hay " + numBrProyectosCN + " filas con estado fallido en la tabla ColaTagsProyectos en las últimas 24 horas.";
             }
 
             if (!string.IsNullOrEmpty(cuerpo))
@@ -4682,7 +4682,7 @@ namespace GnossServicioModuloBASE
         }
 
         /// <summary>
-        /// Ruta relativa donde se encuentra el fichero de mapeo del Tesauro Sem�ntico
+        /// Ruta relativa donde se encuentra el fichero de mapeo del Tesauro Semántico
         /// </summary>
         public string UrlMappingCategorias(EntityContext entityContext, LoggingService loggingService, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
         {
@@ -4697,17 +4697,17 @@ namespace GnossServicioModuloBASE
             {
                 string mapping = FilaParametroGeneral(entityContext, loggingService, servicesUtilVirtuosoAndReplication).UrlMappingCategorias;
 
-                //compruebo que UrlMappingCategorias no es nulo para agregar el directorio, ya que m�s tarde se comprueba si UrlMappingCategorias es vacio
+                //compruebo que UrlMappingCategorias no es nulo para agregar el directorio, ya que más tarde se comprueba si UrlMappingCategorias es vacio
                 if (!string.IsNullOrEmpty(mapping))
                 {
-                    //antes se le�a desde /config, ahora lo carga el servicio de archivos -> pasar el nombre de archivo
+                    //antes se leía desde /config, ahora lo carga el servicio de archivos -> pasar el nombre de archivo
                     //salida = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + Path.DirectorySeparatorChar + mapping;
 
-                    //UrlMapping ser�, entre [] lo opcional,  [NombreDocumentoMapeoSemantico.xml]|[NombreDocumentoMapeoComunidad.xml]
-                    //de no haber ning�n documento tampoco habr� |
+                    //UrlMapping será, entre [] lo opcional,  [NombreDocumentoMapeoSemantico.xml]|[NombreDocumentoMapeoComunidad.xml]
+                    //de no haber ningún documento tampoco habrá |
                     if (mapping.Contains("|"))
                     {
-                        //si s�lo existe mapeo de comunidad, el nombre empezar� en tuber�a
+                        //si sólo existe mapeo de comunidad, el nombre empezará en tubería
                         if (mapping.StartsWith("|"))
                         {
                             salida = mapping.Replace("|", string.Empty);
@@ -4759,7 +4759,7 @@ namespace GnossServicioModuloBASE
 
         #endregion
 
-        #region M�todos sobreescritos
+        #region Métodos sobreescritos
 
         protected override ControladorServicioGnoss ClonarControlador()
         {
