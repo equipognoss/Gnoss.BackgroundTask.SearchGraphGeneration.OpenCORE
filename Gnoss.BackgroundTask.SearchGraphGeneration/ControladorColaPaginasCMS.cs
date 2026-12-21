@@ -20,190 +20,68 @@ using Es.Riam.Interfaces.InterfacesOpen;
 using Microsoft.Extensions.Logging;
 using Es.Riam.Gnoss.Elementos.Suscripcion;
 
-namespace GnossServicioModuloBASE
+namespace GnossServicioModuloBASE;
+
+internal class ControladorColaPaginasCMS : Controlador
 {
-    internal class ControladorColaPaginasCMS : Controlador
+    private ILogger mlogger;
+    private ILoggerFactory mLoggerFactory;
+    private RabbitMQClient mRabbitMQClient;
+
+    /// <summary>
+    ///
+    /// </summary>
+    /// <param name="pFicheroConfiguracionBD"></param>
+    /// <param name="pReplicacion"></param>
+    /// <param name="pRutaBaseTriplesDescarga"></param>
+    /// <param name="pUrlTriplesDescarga"></param>
+    /// <param name="pEmailErrores"></param>
+    /// <param name="pHoraEnvioErrores"></param>
+    /// <param name="pEscribirFicheroExternoTriples"></param>
+    public ControladorColaPaginasCMS(bool pReplicacion, string pRutaBaseTriplesDescarga, string pUrlTriplesDescarga, string pEmailErrores, int pHoraEnvioErrores, bool pEscribirFicheroExternoTriples, IServiceScopeFactory serviceScope, ConfigService configService, ILogger<ControladorColaPaginasCMS> logger, ILoggerFactory loggerFactory, int sleep = 0)
+        : base(pReplicacion, pRutaBaseTriplesDescarga, pUrlTriplesDescarga, pEmailErrores, pHoraEnvioErrores, pEscribirFicheroExternoTriples, serviceScope, configService, logger, loggerFactory, sleep)
     {
-        private ILogger mlogger;
-        private ILoggerFactory mLoggerFactory;
-        private RabbitMQClient mRabbitMQClient;
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="pFicheroConfiguracionBD"></param>
-        /// <param name="pReplicacion"></param>
-        /// <param name="pRutaBaseTriplesDescarga"></param>
-        /// <param name="pUrlTriplesDescarga"></param>
-        /// <param name="pEmailErrores"></param>
-        /// <param name="pHoraEnvioErrores"></param>
-        /// <param name="pEscribirFicheroExternoTriples"></param>
-        public ControladorColaPaginasCMS(bool pReplicacion, string pRutaBaseTriplesDescarga, string pUrlTriplesDescarga, string pEmailErrores, int pHoraEnvioErrores, bool pEscribirFicheroExternoTriples, IServiceScopeFactory serviceScope,ConfigService configService, ILogger<ControladorColaPaginasCMS> logger, ILoggerFactory loggerFactory,  int sleep = 0)
-            : base(pReplicacion, pRutaBaseTriplesDescarga, pUrlTriplesDescarga, pEmailErrores, pHoraEnvioErrores, pEscribirFicheroExternoTriples,serviceScope, configService, logger, loggerFactory, sleep)
-        {
-            mlogger = logger;
-            mLoggerFactory = loggerFactory;
-        }
+        mlogger = logger;
+        mLoggerFactory = loggerFactory;
+    }
 
-        protected override void RealizarMantenimientoRabbitMQ(LoggingService loggingService, bool reintentar = true)
+    protected override void RealizarMantenimientoRabbitMQ(LoggingService loggingService, bool reintentar = true)
+    {
+        if (mConfigService.ExistRabbitConnection(RabbitMQClient.BD_SERVICIOS_WIN))
         {
-            if (mConfigService.ExistRabbitConnection(RabbitMQClient.BD_SERVICIOS_WIN))
+            RabbitMQClient.ReceivedDelegate funcionProcesarItem = new RabbitMQClient.ReceivedDelegate(ProcesarItem);
+            RabbitMQClient.ShutDownDelegate funcionShutDown = new RabbitMQClient.ShutDownDelegate(OnShutDown);
+
+            mRabbitMQClient?.Dispose();
+            mRabbitMQClient = new RabbitMQClient(RabbitMQClient.BD_SERVICIOS_WIN, "ColaTagsPaginaCMS", loggingService, mConfigService, mLoggerFactory.CreateLogger<RabbitMQClient>(), mLoggerFactory, "", "ColaTagsPaginaCMS");
+
+            try
             {
-                RabbitMQClient.ReceivedDelegate funcionProcesarItem = new RabbitMQClient.ReceivedDelegate(ProcesarItem);
-                RabbitMQClient.ShutDownDelegate funcionShutDown = new RabbitMQClient.ShutDownDelegate(OnShutDown);
-
-                mRabbitMQClient?.Dispose();
-                mRabbitMQClient = new RabbitMQClient(RabbitMQClient.BD_SERVICIOS_WIN, "ColaTagsPaginaCMS", loggingService, mConfigService, mLoggerFactory.CreateLogger<RabbitMQClient>(), mLoggerFactory, "", "ColaTagsPaginaCMS");
-
-                try
+                mRabbitMQClient.ObtenerElementosDeCola(funcionProcesarItem, funcionShutDown);
+            }
+            catch (Exception ex)
+            {
+                if (reintentar)
                 {
-                    mRabbitMQClient.ObtenerElementosDeCola(funcionProcesarItem, funcionShutDown);
+                    //Puede que la cola no este creada, la creamos con un elemento vacio
+                    mRabbitMQClient.AgregarElementoACola("");
+
+                    RealizarMantenimientoRabbitMQ(loggingService, false);
                 }
-                catch (Exception ex)
+                else
                 {
-                    if (reintentar)
-                    {
-                        //Puede que la cola no este creada, la creamos con un elemento vacio
-                        mRabbitMQClient.AgregarElementoACola("");
-
-                        RealizarMantenimientoRabbitMQ(loggingService, false);
-                    }
-                    else
-                    {
-                        loggingService.GuardarLogError(ex, mlogger);
-                        throw;
-                    }
+                    loggingService.GuardarLogError(ex, mlogger);
+                    throw;
                 }
             }
         }
+    }
 
-        protected override void RealizarMantenimientoBaseDatosColas()
-        {
-            //UtilPeticion.AgregarObjetoAPeticionActual("LogActual", mFicheroLog);
+    protected override void RealizarMantenimientoBaseDatosColas()
+    {
+        //UtilPeticion.AgregarObjetoAPeticionActual("LogActual", mFicheroLog);
 
-            while (true)
-            {
-                using (var scope = ScopedFactory.CreateScope())
-                {
-                    EntityContext entityContext = scope.ServiceProvider.GetRequiredService<EntityContext>();
-                    entityContext.SetTrackingFalse();
-                    EntityContextBASE entityContextBASE = scope.ServiceProvider.GetRequiredService<EntityContextBASE>();
-                    UtilidadesVirtuoso utilidadesVirtuoso = scope.ServiceProvider.GetRequiredService<UtilidadesVirtuoso>();
-                    LoggingService loggingService = scope.ServiceProvider.GetRequiredService<LoggingService>();
-                    VirtuosoAD virtuosoAD = scope.ServiceProvider.GetRequiredService<VirtuosoAD>();
-                    RedisCacheWrapper redisCacheWrapper = scope.ServiceProvider.GetRequiredService<RedisCacheWrapper>();
-                    GnossCache gnossCache = scope.ServiceProvider.GetRequiredService<GnossCache>();
-                    IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication = scope.ServiceProvider.GetRequiredService<IServicesUtilVirtuosoAndReplication>();
-                    IAvailableServices availableServices = scope.ServiceProvider.GetRequiredService<IAvailableServices>();
-                    ComprobarCancelacionHilo();
-                    EstaHiloActivo = true;
-
-                    try
-                    {
-                        if (!hayElementosPendientes)
-                        {
-                            hayElementosPendientes = CargarDatos(entityContext, loggingService, entityContextBASE);
-                        }
-
-                        if (hayElementosPendientes)
-                        {
-                            // Proceso las filas de las páginas del CMS
-                            ProcesarFilasDeColaDePaginasCMS(entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        // Se envía al visor de sucesos una notificación
-                        try
-                        {
-                            string mensaje = "Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace;
-                            loggingService.GuardarLogError(ex, mLogger);
-
-                            string sSource;
-                            string sLog;
-                            string sEvent;
-
-                            sSource = "Servicio_Modulo_BASE";
-                            sLog = "Servicios_GNOSS";
-                            sEvent = mensaje;
-
-                            if (!EventLog.SourceExists(sSource))
-                                EventLog.CreateEventSource(sSource, sLog);
-
-                            EventLog.WriteEntry(sSource, sEvent, EventLogEntryType.Warning, 888);
-                        }
-                        catch (Exception) { }
-
-                        //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
-                        while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
-                        {
-                            //Dormimos 30 segundos
-                            Thread.Sleep(30 * 1000);
-                        }
-                    }
-                    finally
-                    {
-                        try
-                        {
-                            //se libera el diccionario de mapeos
-                            if (DicUrlMappingProyecto != null)
-                            {
-                                DicUrlMappingProyecto.Clear();
-                                DicUrlMappingProyecto = null;
-                            }
-
-
-                            if (DicPropiedadesOntologia != null)
-                            {
-                                DicPropiedadesOntologia.Clear();
-                                DicPropiedadesOntologia = null;
-                            }
-
-                            ControladorConexiones.CerrarConexiones(false);
-                            //Compruebo si hay cambios antes de dormir el proceso de nuevo
-
-                            if (hayElementosPendientes)
-                            {
-                                hayElementosPendientes = CargarDatos(entityContext, loggingService, entityContextBASE);
-                            }
-
-                            if (!hayElementosPendientes)
-                            {
-                                if (mBasePaginaCMSDS != null)
-                                {
-                                    mBasePaginaCMSDS.Dispose();
-                                    mBasePaginaCMSDS = null;
-                                }
-
-                                ControladorConexiones.CerrarConexiones(false);
-
-                                if (!string.IsNullOrEmpty(mEmailErrores))
-                                {
-                                    if (utimaEjecucion.Hour < mHoraEnvioErrores && DateTime.Now.Hour == mHoraEnvioErrores)
-                                    {
-                                        EnviarCorreoErroresUltimas24Horas(mEmailErrores, entityContext, loggingService, entityContextBASE, servicesUtilVirtuosoAndReplication);
-                                    }
-                                }
-
-                                utimaEjecucion = DateTime.Now;
-
-                                //Duermo el proceso el tiempo establecido
-                                Thread.Sleep(INTERVALO_SEGUNDOS * 1000);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            loggingService.GuardarLogError(ex, mLogger);
-                        }
-                    }
-                }
-            }
-        }
-
-        public bool ProcesarItem(string pFila)
+        while (true)
         {
             using (var scope = ScopedFactory.CreateScope())
             {
@@ -215,93 +93,217 @@ namespace GnossServicioModuloBASE
                 VirtuosoAD virtuosoAD = scope.ServiceProvider.GetRequiredService<VirtuosoAD>();
                 RedisCacheWrapper redisCacheWrapper = scope.ServiceProvider.GetRequiredService<RedisCacheWrapper>();
                 GnossCache gnossCache = scope.ServiceProvider.GetRequiredService<GnossCache>();
-                ConfigService configService = scope.ServiceProvider.GetRequiredService<ConfigService>();
                 IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication = scope.ServiceProvider.GetRequiredService<IServicesUtilVirtuosoAndReplication>();
                 IAvailableServices availableServices = scope.ServiceProvider.GetRequiredService<IAvailableServices>();
-                ComprobarTraza("SearchGraphGeneration", entityContext, loggingService, redisCacheWrapper, configService, servicesUtilVirtuosoAndReplication);
-                bool error = false;
+                ComprobarCancelacionHilo();
+                EstaHiloActivo = true;
+
                 try
                 {
-                    ComprobarCancelacionHilo();
-
-                    Debug.WriteLine($"ProcesarItem, {pFila}!");
-
-                    if (!string.IsNullOrEmpty(pFila))
+                    if (!hayElementosPendientes)
                     {
-                        object[] itemArray = JsonConvert.DeserializeObject<object[]>(pFila);
-                        BasePaginaCMSDS.ColaTagsPaginaCMSRow filaCola = (BasePaginaCMSDS.ColaTagsPaginaCMSRow)new BasePaginaCMSDS().ColaTagsPaginaCMS.Rows.Add(itemArray);
-                        itemArray = null;
+                        hayElementosPendientes = CargarDatos(entityContext, loggingService, entityContextBASE);
+                    }
 
-                        error = ProcesarFilaDeCola(filaCola, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
-                        if (!error)
-                        {
-                            //InsertarColaTagsPaginaCMSAutoCompletar(filaCola, loggingService);
-                        }
-                        filaCola = null;
-
-                        ControladorConexiones.CerrarConexiones(false);
+                    if (hayElementosPendientes)
+                    {
+                        // Proceso las filas de las páginas del CMS
+                        ProcesarFilasDeColaDePaginasCMS(entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
                     }
                 }
-                catch
+                catch (OperationCanceledException)
                 {
-                    return false;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    // Se envía al visor de sucesos una notificación
+                    try
+                    {
+                        string mensaje = "Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace;
+                        loggingService.GuardarLogError(ex, mLogger);
+
+                        string sSource;
+                        string sLog;
+                        string sEvent;
+
+                        sSource = "Servicio_Modulo_BASE";
+                        sLog = "Servicios_GNOSS";
+                        sEvent = mensaje;
+
+                        if (!EventLog.SourceExists(sSource))
+                        {
+                            EventLog.CreateEventSource(sSource, sLog);
+                        }
+
+                        EventLog.WriteEntry(sSource, sEvent, EventLogEntryType.Warning, 888);
+                    }
+                    catch (Exception) { }
+
+                    //Realizamos una consulta ask a virtuoso para comprobar si está funcionando
+                    while (!utilidadesVirtuoso.ServidorOperativo(mFicheroConfiguracionBD, mUrlIntragnoss))
+                    {
+                        //Dormimos 30 segundos
+                        Thread.Sleep(30 * 1000);
+                    }
                 }
                 finally
                 {
-                    GuardarTraza(loggingService);
+                    try
+                    {
+                        //se libera el diccionario de mapeos
+                        if (DicUrlMappingProyecto != null)
+                        {
+                            DicUrlMappingProyecto.Clear();
+                            DicUrlMappingProyecto = null;
+                        }
+
+
+                        if (DicPropiedadesOntologia != null)
+                        {
+                            DicPropiedadesOntologia.Clear();
+                            DicPropiedadesOntologia = null;
+                        }
+
+                        ControladorConexiones.CerrarConexiones(false);
+                        //Compruebo si hay cambios antes de dormir el proceso de nuevo
+
+                        if (hayElementosPendientes)
+                        {
+                            hayElementosPendientes = CargarDatos(entityContext, loggingService, entityContextBASE);
+                        }
+
+                        if (!hayElementosPendientes)
+                        {
+                            if (mBasePaginaCMSDS != null)
+                            {
+                                mBasePaginaCMSDS.Dispose();
+                                mBasePaginaCMSDS = null;
+                            }
+
+                            ControladorConexiones.CerrarConexiones(false);
+
+                            if (!string.IsNullOrEmpty(mEmailErrores))
+                            {
+                                if (utimaEjecucion.Hour < mHoraEnvioErrores && DateTime.Now.Hour == mHoraEnvioErrores)
+                                {
+                                    EnviarCorreoErroresUltimas24Horas(mEmailErrores, entityContext, loggingService, entityContextBASE, servicesUtilVirtuosoAndReplication);
+                                }
+                            }
+
+                            utimaEjecucion = DateTime.Now;
+
+                            //Duermo el proceso el tiempo establecido
+                            Thread.Sleep(INTERVALO_SEGUNDOS * 1000);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        loggingService.GuardarLogError(ex, mLogger);
+                    }
                 }
-                return true;
             }
         }
+    }
 
-        /// <summary>
-        /// Inserta en la cola de Rabbit los tags de las comunidades
-        /// </summary>
-        /// <param name="pFilaCola">Parámetro de la fila para la cola</param>
-        public void InsertarColaTagsPaginaCMSAutoCompletar(BasePaginaCMSDS.ColaTagsPaginaCMSRow pFilaCola, LoggingService loggingService)
+    public bool ProcesarItem(string pFila)
+    {
+        using (var scope = ScopedFactory.CreateScope())
         {
-            string exchange = "";
-            string colaRabbit = "ColaTagsPaginaCMS_GeneradorAutocompletar";
-
-            if (mConfigService.ExistRabbitConnection(RabbitMQClient.BD_SERVICIOS_WIN))
-            {
-                RabbitMQClient rabbitMQ = new RabbitMQClient(RabbitMQClient.BD_SERVICIOS_WIN, colaRabbit, loggingService, mConfigService, mLoggerFactory.CreateLogger<RabbitMQClient>(), mLoggerFactory, exchange, colaRabbit);
-                rabbitMQ.AgregarElementoACola(JsonConvert.SerializeObject(pFilaCola.ItemArray));
-                rabbitMQ.Dispose();
-            }
-        }
-        /// <summary>
-        /// Procesa las filas de las Paginas del CMS
-        /// </summary>
-        /// <returns>Verdad si ha habido algún error</returns>
-        protected bool ProcesarFilasDeColaDePaginasCMS(EntityContext entityContext, LoggingService loggingService, VirtuosoAD virtuosoAD, EntityContextBASE entityContextBASE, RedisCacheWrapper redisCacheWrapper, UtilidadesVirtuoso utilidadesVirtuoso, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication, IAvailableServices availableServices)
-        {
+            EntityContext entityContext = scope.ServiceProvider.GetRequiredService<EntityContext>();
+            entityContext.SetTrackingFalse();
+            EntityContextBASE entityContextBASE = scope.ServiceProvider.GetRequiredService<EntityContextBASE>();
+            UtilidadesVirtuoso utilidadesVirtuoso = scope.ServiceProvider.GetRequiredService<UtilidadesVirtuoso>();
+            LoggingService loggingService = scope.ServiceProvider.GetRequiredService<LoggingService>();
+            VirtuosoAD virtuosoAD = scope.ServiceProvider.GetRequiredService<VirtuosoAD>();
+            RedisCacheWrapper redisCacheWrapper = scope.ServiceProvider.GetRequiredService<RedisCacheWrapper>();
+            GnossCache gnossCache = scope.ServiceProvider.GetRequiredService<GnossCache>();
+            ConfigService configService = scope.ServiceProvider.GetRequiredService<ConfigService>();
+            IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication = scope.ServiceProvider.GetRequiredService<IServicesUtilVirtuosoAndReplication>();
+            IAvailableServices availableServices = scope.ServiceProvider.GetRequiredService<IAvailableServices>();
+            ComprobarTraza("SearchGraphGeneration", entityContext, loggingService, redisCacheWrapper, configService, servicesUtilVirtuosoAndReplication);
             bool error = false;
-
-            //Recorro las filas de blogs
-            foreach (BasePaginaCMSDS.ColaTagsPaginaCMSRow filaCola in mBasePaginaCMSDS.ColaTagsPaginaCMS.Rows)
+            try
             {
-                //Proceso la fila
-                error = error || ProcesarFilaDeCola(filaCola, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
-
-                ControladorConexiones.CerrarConexiones(false);
                 ComprobarCancelacionHilo();
-                EstaHiloActivo = true;
-            }
 
-            if (mBasePaginaCMSDS != null)
+                Debug.WriteLine($"ProcesarItem, {pFila}!");
+
+                if (!string.IsNullOrEmpty(pFila))
+                {
+                    object[] itemArray = JsonConvert.DeserializeObject<object[]>(pFila);
+                    BasePaginaCMSDS.ColaTagsPaginaCMSRow filaCola = (BasePaginaCMSDS.ColaTagsPaginaCMSRow)new BasePaginaCMSDS().ColaTagsPaginaCMS.Rows.Add(itemArray);
+                    itemArray = null;
+
+                    error = ProcesarFilaDeCola(filaCola, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
+                    if (!error)
+                    {
+                        //InsertarColaTagsPaginaCMSAutoCompletar(filaCola, loggingService);
+                    }
+                    filaCola = null;
+
+                    ControladorConexiones.CerrarConexiones(false);
+                }
+            }
+            catch
             {
-                mBasePaginaCMSDS.Dispose();
-                mBasePaginaCMSDS = null;
+                return false;
             }
-
-            return error;
+            finally
+            {
+                GuardarTraza(loggingService);
+            }
+            return true;
         }
+    }
 
-        protected override ControladorServicioGnoss ClonarControlador()
+    /// <summary>
+    /// Inserta en la cola de Rabbit los tags de las comunidades
+    /// </summary>
+    /// <param name="pFilaCola">Parámetro de la fila para la cola</param>
+    public void InsertarColaTagsPaginaCMSAutoCompletar(BasePaginaCMSDS.ColaTagsPaginaCMSRow pFilaCola, LoggingService loggingService)
+    {
+        string exchange = "";
+        string colaRabbit = "ColaTagsPaginaCMS_GeneradorAutocompletar";
+
+        if (mConfigService.ExistRabbitConnection(RabbitMQClient.BD_SERVICIOS_WIN))
         {
-            ControladorColaPaginasCMS controlador = new ControladorColaPaginasCMS(mReplicacion, mRutaBaseTriplesDescarga, mUrlTriplesDescarga, mEmailErrores, mHoraEnvioErrores, mEscribirFicheroExternoTriples, ScopedFactory, mConfigService, mLoggerFactory.CreateLogger<ControladorColaPaginasCMS>(), mLoggerFactory);
-            return controlador;
+            RabbitMQClient rabbitMQ = new RabbitMQClient(RabbitMQClient.BD_SERVICIOS_WIN, colaRabbit, loggingService, mConfigService, mLoggerFactory.CreateLogger<RabbitMQClient>(), mLoggerFactory, exchange, colaRabbit);
+            rabbitMQ.AgregarElementoACola(JsonConvert.SerializeObject(pFilaCola.ItemArray));
+            rabbitMQ.Dispose();
         }
+    }
+    /// <summary>
+    /// Procesa las filas de las Paginas del CMS
+    /// </summary>
+    /// <returns>Verdad si ha habido algún error</returns>
+    protected bool ProcesarFilasDeColaDePaginasCMS(EntityContext entityContext, LoggingService loggingService, VirtuosoAD virtuosoAD, EntityContextBASE entityContextBASE, RedisCacheWrapper redisCacheWrapper, UtilidadesVirtuoso utilidadesVirtuoso, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication, IAvailableServices availableServices)
+    {
+        bool error = false;
+
+        //Recorro las filas de blogs
+        foreach (BasePaginaCMSDS.ColaTagsPaginaCMSRow filaCola in mBasePaginaCMSDS.ColaTagsPaginaCMS.Rows)
+        {
+            //Proceso la fila
+            error = error || ProcesarFilaDeCola(filaCola, entityContext, loggingService, virtuosoAD, entityContextBASE, redisCacheWrapper, utilidadesVirtuoso, gnossCache, servicesUtilVirtuosoAndReplication, availableServices);
+
+            ControladorConexiones.CerrarConexiones(false);
+            ComprobarCancelacionHilo();
+            EstaHiloActivo = true;
+        }
+
+        if (mBasePaginaCMSDS != null)
+        {
+            mBasePaginaCMSDS.Dispose();
+            mBasePaginaCMSDS = null;
+        }
+
+        return error;
+    }
+
+    protected override ControladorServicioGnoss ClonarControlador()
+    {
+        ControladorColaPaginasCMS controlador = new ControladorColaPaginasCMS(mReplicacion, mRutaBaseTriplesDescarga, mUrlTriplesDescarga, mEmailErrores, mHoraEnvioErrores, mEscribirFicheroExternoTriples, ScopedFactory, mConfigService, mLoggerFactory.CreateLogger<ControladorColaPaginasCMS>(), mLoggerFactory);
+        return controlador;
     }
 }
